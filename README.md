@@ -1,171 +1,105 @@
 # Stride Marketplace
 
-Stride is a multi-seller footwear marketplace built on the MIT-licensed [Mercur](https://github.com/mercurjs/mercur) project. The storefront has a **Sign in** menu for each role.
+Stride is a multi-seller footwear marketplace built on Mercur for Assignment 8. Shoppers can browse one catalog from independent sellers, shopkeepers can manage their own listings and orders, and administrators can manage the marketplace.
 
-| Role | Live portal |
+| Portal | What you can do | Live link |
+| --- | --- | --- |
+| Customer | Browse sneakers, boots, sandals, and accessories. Create an account and manage orders and addresses. | [Storefront](https://stride-marketplace.vercel.app/de) · [Sign in](https://stride-marketplace.vercel.app/de/login) |
+| Shopkeeper | Register a shop and manage its catalog, inventory, and orders. | [Sign in](https://stride-shopkeeper.vercel.app/login) · [Register a shop](https://stride-shopkeeper.vercel.app/register) |
+| Admin | Manage sellers, products, and orders across the marketplace. An administrator account is required. | [Admin dashboard](https://stride-admin-two.vercel.app/login) |
+
+## Storefront preview
+
+![Live Stride storefront with the Sign in menu open and Customer, Shopkeeper, and Admin options visible](docs/screenshots/stride-storefront.jpg)
+
+## Problem and audience
+
+Independent footwear sellers need a place to list products and manage orders without operating separate storefronts. Shoppers need an easy way to discover products across those sellers. Stride brings the catalog together and gives each seller a separate dashboard.
+
+A proposed business model for Stride is a commission on completed orders, with optional paid seller tools if the marketplace grows. The live demo uses a seeded catalog and has no live payment collection or seller payouts.
+
+## Startup research and open-source foundation
+
+Mercur targets teams building multi-vendor marketplaces. Its platform combines a storefront, seller tools, and operator controls on top of Medusa. The public GitHub repository provides the marketplace engine and dashboard code. Mercur also lists commercial services for businesses building marketplaces. [Mercur website](https://mercurjs.com/) · [Mercur repository](https://github.com/mercurjs/mercur)
+
+Mercur published v2.5.0 on **9 December 2026**. This is a verified software release date. A qualifying launch or funding announcement within the assignment’s six-month window still needs a source. [Release announcement](https://github.com/mercurjs/mercur/releases/tag/v2.5.0)
+
+Stride customizes the storefront branding, homepage copy, colors, logos, and navigation. Its **Sign in** menu links to all three role-specific entry points. Mercur supplies the underlying catalog, authentication, seller management, and order workflows. The upstream MIT license and copyright notice are preserved. [MIT license](LICENSE)
+
+## Technology stack
+
+| Component | Technology | Source |
+| --- | --- | --- |
+| Storefront | Next.js, React, TypeScript, Tailwind CSS | [apps/storefront](apps/storefront) |
+| Dashboards | React, Vite, Mercur Dashboard SDK | [apps/admin-test](apps/admin-test) · [apps/vendor](apps/vendor) |
+| Marketplace API | Node.js, Medusa, Mercur | [apps/api](apps/api) · [packages/core](packages/core) |
+| Data and deployment | PostgreSQL on Railway. Vercel hosts the storefront and both dashboards. | [API health](https://stride-api-production-2d9a7a53.up.railway.app/health) |
+
+The storefront calls the marketplace API with a publishable key tied to its sales channel. After sign-in, the API checks the authenticated role and limits shopkeepers to their own shop’s data. Admin access is provisioned separately.
+
+## Run locally
+
+Install **Node.js 22.22 or later**, **Bun**, **PostgreSQL**, and **Redis**. Start PostgreSQL and Redis, and create an empty PostgreSQL database named `stride`.
+
+```bash
+git clone https://github.com/Stackforge-07/Stride.git
+cd Stride
+bun install
+cp apps/storefront/.env.template apps/storefront/.env.local
+```
+
+Create `apps/api/.env` with the following development settings. Replace the database credentials and the two secret values with your own.
+
+```dotenv
+DATABASE_URL=postgresql://postgres:local-password@localhost:5432/stride
+REDIS_URL=redis://localhost:6379
+STORE_CORS=http://localhost:3000
+ADMIN_CORS=http://localhost:7001
+VENDOR_CORS=http://localhost:7002
+AUTH_CORS=http://localhost:3000,http://localhost:7001,http://localhost:7002
+JWT_SECRET=replace-with-a-random-value
+COOKIE_SECRET=replace-with-a-different-random-value
+```
+
+Build the marketplace workspace dependencies, migrate the empty database, seed the demo catalog, and create a local admin account.
+
+```bash
+bunx turbo run build --filter='@acme/api^...'
+cd apps/api
+bun run medusa db:migrate
+bun run seed
+bun run medusa user -e admin@example.com -p '<your-local-password>'
+```
+
+From the repository root, start the API and dashboards. The dashboard configs accept `VITE_MERCUR_BACKEND_URL` for an API on a different port or host.
+
+```bash
+VITE_MERCUR_BACKEND_URL=http://localhost:9000 bun run dev \
+  --filter=@acme/api --filter=@acme/admin --filter=@acme/vendor
+```
+
+Open the local admin dashboard at `http://localhost:7001/login`. Copy the seeded **Webshop** publishable key from the dashboard’s API key settings into `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `apps/storefront/.env.local`. Keep production secrets out of Git.
+
+In a second terminal, start the storefront.
+
+```bash
+cd apps/storefront
+bun run dev
+```
+
+| Service | Local address |
 | --- | --- |
-| Customer | [Stride storefront](https://stride-marketplace.vercel.app/) |
-| Shopkeeper | [Shopkeeper sign-in](https://stride-shopkeeper.vercel.app/login) |
-| Admin | [Admin sign-in](https://stride-admin-two.vercel.app/login) |
+| Storefront | `http://localhost:3000/de` |
+| Admin dashboard | `http://localhost:7001/login` |
+| Shopkeeper dashboard | `http://localhost:7002/login` |
+| API health | `http://localhost:9000/health` |
 
-Vercel hosts the storefront and both dashboards. Railway hosts the Medusa API and PostgreSQL database. Customers and shopkeepers can register from the storefront menu. Admin access requires an existing administrator account. The deployment uses a seeded catalog and has no live Stripe payment or payout configuration.
+## AI and future work
 
-## Mercur upstream documentation
+The deployed app has no runtime AI feature yet. A planned **AI footwear finder** would turn plain-language needs such as “waterproof walking shoes under €100” into structured filters. The marketplace API would retrieve current listings using those filters, and the storefront would display matches with prices and availability drawn from the catalog.
 
-<br>
-<p align="center">
-  <a href="https://github.com/mercurjs/mercur">
-    <img width="100%" alt="Mercur Admin Vendor Storefonrt" src="https://github.com/user-attachments/assets/4a0c801b-1d69-40dc-a075-f96a97774079" />
-  </a>
-</p>
+Other next steps include configuring Stripe in test mode, setting up durable storage for seller uploads, connecting a personal developer domain, and recording the YouTube walkthrough.
 
-<h1 align="center">
-  Mercur
-</h1>
+## Upstream documentation
 
-<div align="center">
-  <h3>The open-source marketplace platform. A Mirakl alternative.</h3>
-</div>
-
-<h4 align="center">
-  <a href="https://mercurjs.com/">Website</a> ·
-  <a href="https://docs.mercurjs.com">Documentation</a> ·
-  <a href="https://demo.mercurjs.com/">Live Demo</a> ·
-  <a href="https://discord.gg/hnZBzc4NJU">Discord</a>
-</h4>
-
-<div align="center">
-
-  [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/mercurjs/mercur/tree/main?tab=MIT-1-ov-file)
-  [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/mercurjs/mercur/issues/new/choose)
-  [![Support](https://img.shields.io/badge/support-contact%20author-blueviolet.svg)](https://www.mercurjs.com/contact)
-  [![GitHub closed issues](https://img.shields.io/github/issues-closed/mercurjs/mercur)](https://github.com/mercurjs/mercur/issues?q=is%3Aissue%20state%3Aclosed)
-    <br>
-    <br>
-  [![Discord](https://img.shields.io/badge/Discord-Join%20Chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/hnZBzc4NJU)
-
-</div>
-
-## What is Mercur
-
-<img width="100%" alt="demo-screen" src="https://github.com/user-attachments/assets/8b73163c-230a-46c4-b86c-fed4fa339964" />
-
-**Mercur** is an open-source, headless platform for building multi-vendor marketplaces. Add vendor onboarding, multi-vendor catalogs, offers, commissions, and automated payouts on top of a commerce core you can change at its foundation. Run B2C, B2B, and hybrid marketplaces without choosing between a profit-draining SaaS platform and a build from scratch.
-
-- **Own your marketplace, no fees**: Self-host on your own infrastructure with full source access. No percentage of GMV, no per-transaction cut, no vendor lock-in — your data, your customers, and your roadmap stay yours.
-- **Built for the marketplace model**: Vendor onboarding, multi-vendor catalogs, offers, commissions, and automated payouts are built in — multiple sellers can list offers against the same product, so you're not rebuilding marketplace logic on top of a single-seller commerce engine.
-- **Headless and customizable, no forks**: TypeScript, event-driven, and API-first — serve any storefront or frontend. Extend or override workflows, products, and vendor rules through a composable architecture built for the most complex B2B and multi-vendor models, without patching the core.
-- **Standing on [Medusa](https://medusajs.com/)**: Inherit a mature, battle-tested commerce core — catalog, orders, payments, shipping, tax, and stock — instead of reinventing it. Mercur adds the marketplace layer on top of **[Medusa](https://medusajs.com/)**.
-- **Production-ready and AI-native**: Run real marketplaces in production today, on an architecture designed for AI-assisted development — an introspectable, API-first stack that works hand in hand with your AI coding tools.
-
-![Mercur Use Cases](https://github.com/user-attachments/assets/808e283e-6d42-4c9f-bcd7-53c318f6f1e3)
-
-<!-- GETTING STARTED -->
-
-## Getting Started
-
-To get a local marketplace up and running, please follow these simple steps.
-
-### Prerequisites
-
-Here's what you need to run Mercur.
-
-- Node.js (Version: >=20.x)
-- PostgreSQL (Version: >=13.x)
-- Redis
-- Bun _(recommended)_
-
-> If you want to enable any of the available integrations (e.g. Stripe Connect payouts, Resend email, Algolia/Meilisearch search), you may want to obtain additional credentials for each one and add them to your `.env` file.
-
-### Setup
-
-1. Create a new Mercur project
-
-   ```sh
-   bun create mercur-app@latest my-marketplace
-   ```
-
-2. Start the development server
-
-   ```sh
-   cd my-marketplace
-   bun run dev
-   ```
-
-3. Access your marketplace
-   - Backend API: `http://localhost:9000`
-   - Admin Panel: `http://localhost:9000/dashboard`
-   - Vendor Panel: `http://localhost:9000/seller`
-
-   Your marketplace comes seeded with a demo store out of the box — a ready-to-go seller (`seller@mercur.dev` / `supersecret`) with a full catalog of products and offers, so you can explore the admin and vendor panels immediately. Sign in to the Vendor Panel with those credentials, or manage everything from the Admin Panel.
-
-### Built With
-
-- [Medusa.js](https://medusajs.com/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [React.js](https://reactjs.org/)
-- [Vite](https://vitejs.dev/)
-- [Node.js](https://nodejs.org/)
-- [PostgreSQL](https://www.postgresql.org/)
-- [Redis](https://redis.io/)
-
-## Architecture
-
-Mercur is modular. Each piece is a separate, independently deployable app that talks to the core over APIs.
-
-- **Mercur Core**: the marketplace engine on top of Medusa, with vendors, commissions, payouts, and multi-vendor primitives.
-- **Admin Panel**: marketplace operators manage vendors, catalog, categories, commissions, and rules.
-- **Vendor Panel**: sellers manage their products, orders, and payouts.
-- **Storefronts**: customer-facing B2C/B2B apps with multi-vendor browsing, cart, and checkout.
-
-<img width="100%" alt="Mercur Admin Vendor Storefonrt" src="https://github.com/user-attachments/assets/cda889e8-03fe-4ac1-9999-3c798bc61f5f" />
-
-
-## What's in this repo
-
-This is the Mercur development monorepo: the `@mercurjs/core` plugin, the React + Vite admin and vendor dashboards, the `@mercurjs/cli`, the typed API client, the dashboard SDK, the Stripe Connect payout provider, and the cross-package integration suites. If you just want to build a marketplace, run `bun create mercur-app@latest` (see [Getting Started](#getting-started)) - clone this repo only when you want to contribute to Mercur itself.
-
-## Deployment
-
-Because Mercur is a plain Node.js application backed by PostgreSQL and Redis, it deploys the same way whether you ship it as a container, orchestrate it with Kubernetes, push it to a managed cloud, or lock it inside an air-gapped network. There's no proprietary runtime to adopt and no hosting tier you're forced onto, so where your marketplace lives and where its data sits stay entirely under your control. Prefer a managed backend? Mercur also deploys to [Medusa Cloud](https://medusajs.com/pricing/) with push-to-deploy and auto-scaling.
-
-## License
-
-This repository is **Mercur core**, licensed under the [MIT License](./LICENSE) and fully open source. It's the marketplace engine on top of [Medusa](https://medusajs.com) — vendors, multi-vendor catalogs, offers, commissions, and payouts, with the admin and vendor dashboards and APIs to run a marketplace yourself.
-
-**Mercur Enterprise** adds a licensed suite of advanced modules (EAN matching & deduplication, a Buy Box / winning-offer engine, master-data governance, multi-channel stock sync, automated split payouts, vendor KYC, and much more), all maintained, tested, and upgraded by the core team. You deploy and run Enterprise on your own infrastructure, exactly like the open-source core.
-
-It comes backed by a direct support relationship with the people who build the platform: a dedicated support channel, contractual SLAs with guaranteed response times, prioritized bug fixes and security patches, and hands-on onboarding and architecture guidance to get you to production. Higher support tiers add priority escalation and a named technical contact.
-
-[Book Mercur Enterprise demo](https://www.mercurjs.com/enterprise).
-
-## Professional services
-
-Mercur is built and maintained by [Rigby](https://rigbyjs.com), a team that has designed, built, and launched multi-vendor marketplaces in production. If you'd rather not do it alone, we work alongside your engineers — from architecture reviews and integrating Mercur with your existing stack to hardening, scaling, and getting your marketplace live on schedule. [Talk to our team](https://www.mercurjs.com/contact).
-
-## Contribution
-
-Mercur is an Open Source project and we encourage everyone to help us make it better. If you are interested in contributing to the project, please read our [Contributing Guide](./CONTRIBUTING.md) and [Code of Conduct](./CODE_OF_CONDUCT.md).
-
-If you have any questions about contributing, please join our [Discord server](https://discord.gg/hnZBzc4NJU) - we are happy to help you!
-
-Discovered a 🐛 or have feature suggestion? Feel free to [create an issue](https://github.com/mercurjs/mercur/issues/new/choose) on Github.
-
-## Upgrades
-
-Follow the [Release Notes](https://github.com/mercurjs/mercur/releases) to keep your Mercur marketplace up-to-date.
-
-## Contributors
-
-<a href="https://github.com/mercurjs/mercur/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mercurjs/mercur" alt="Mercur contributors" />
-</a>
-
-## Star history
-
-<a href="https://star-history.com/#mercurjs/mercur&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/star-history-dark.svg" />
-    <img src="./.github/assets/star-history.svg" alt="Star History Chart" width="70%" />
-  </picture>
-</a>
+See Mercur’s guides for working with marketplace modules, dashboard extensions, and seller workflows. [Mercur documentation](https://docs.mercurjs.com) · [Repository architecture](docs/ARCHITECTURE.md)
