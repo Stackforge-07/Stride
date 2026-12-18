@@ -1,3 +1,4 @@
+import { SignInMenu } from "./SignInMenu"
 import { UserDropdown } from "@/components/cells/UserDropdown/UserDropdown"
 import { MessageButton } from "@/components/molecules/MessageButton/MessageButton"
 import { CustomerTalkJsProvider } from "@/components/providers/TalkJs/CustomerTalkJsProvider"
@@ -10,9 +11,9 @@ export const HeaderAccount = async () => {
   return (
     <CustomerTalkJsProvider>
       {isLoggedIn && <MessageButton />}
-      <UserDropdown isLoggedIn={isLoggedIn} />
+      {isLoggedIn ? <UserDropdown isLoggedIn /> : <SignInMenu />}
     </CustomerTalkJsProvider>
   )
 }
 
-export const HeaderAccountFallback = () => <UserDropdown isLoggedIn={false} />
+export const HeaderAccountFallback = () => <SignInMenu />

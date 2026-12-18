@@ -2,7 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  partialPrefetching: true,
+  partialPrefetching: false,
+  devIndicators: false,
   output: "standalone",
   trailingSlash: false,
   reactStrictMode: true,
@@ -12,6 +13,7 @@ const nextConfig: NextConfig = {
     }
   },
   images: {
+    qualities: [50, 75, 90, 100],
     // The local Medusa backend serves uploads from localhost, which Next 16 blocks by default.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     dangerouslyAllowSVG: true,

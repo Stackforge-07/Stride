@@ -38,9 +38,9 @@ export const Header = async () => {
           <LocalizedClientLink href="/" className="text-2xl font-bold" data-testid="header-logo-link">
             <Image
               src="/Logo.svg"
-              width={126}
-              height={40}
-              alt="Logo"
+              width={152}
+              height={31}
+              alt="Stride"
               priority
             />
           </LocalizedClientLink>

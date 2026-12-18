@@ -61,7 +61,7 @@ export function Footer() {
       </div>
 
       <div className="py-6 border rounded-sm " data-testid="footer-copyright">
-        <p className="text-md text-secondary text-center ">© 2026 Fleek</p>
+        <p className="text-md text-secondary text-center ">© 2026 Stride</p>
       </div>
     </footer>
   )

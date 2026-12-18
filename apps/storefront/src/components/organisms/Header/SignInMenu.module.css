@@ -1,0 +1,11 @@
+.root { position:relative; }
+.trigger {display:flex; align-items:center; gap:8px; padding:10px 17px; border-radius:24px; background:#191a19; color:#fff; font-weight:650; white-space:nowrap; font-size:14px}
+.trigger:hover,.trigger[aria-expanded=true]{background:#b93612}
+.panel {position:absolute;top:calc(100% + 10px);right:0;width:min(264px,78vw);max-height:74vh;overflow:auto;padding:8px;background:white;border:1px solid #e6e4dc;border-radius:15px;box-shadow:0 12px 40px #201e1926;z-index:100;color:#191a19;text-align:left}
+.panel[hidden]{display:none}
+.panel strong{display:block;padding:8px 12px;color:#79746c;text-transform:uppercase;letter-spacing:.09em;font-size:11px}
+.panel a,.panel>span{display:block;padding:10px 12px;border-radius:8px;font-weight:650;font-size:15px;line-height:1.4}
+.panel a:hover,.panel a:focus-visible{background:#f6f3ec}
+.panel a span{display:block;font-weight:400;color:#666;font-size:13px}
+.panel a:nth-of-type(n+4){font-size:13px;color:#ae3414}
+@media(max-width:600px){.trigger{padding:8px 10px;gap:4px;font-size:13px}.panel{right:-24px}}

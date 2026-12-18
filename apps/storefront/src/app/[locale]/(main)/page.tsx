@@ -1,3 +1,4 @@
+import { vendor } from "@/lib/portal-urls"
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection';
 import { BlogSection } from '@/components/sections/BlogSection/BlogSection';
 import { Hero } from '@/components/sections/Hero/Hero';
@@ -41,8 +42,8 @@ export async function generateMetadata({
 
   const title = "Home"
   const description =
-    "Welcome to Mercur B2C Demo! Create a modern marketplace that you own and customize in every aspect with high-performance, fully customizable storefront."
-  const ogImage = "/B2C_Storefront_Open_Graph.png"
+    "Shop sneakers, boots and sandals from independent sellers on Stride."
+  const ogImage = "/images/hero/Image.jpg"
 
   return {
     title,
@@ -65,13 +66,13 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | ${
         process.env.NEXT_PUBLIC_SITE_NAME ||
-        "Mercur B2C Demo - Marketplace Storefront"
+        "Stride — Footwear Marketplace"
       }`,
       description,
       url: canonical,
       siteName:
         process.env.NEXT_PUBLIC_SITE_NAME ||
-        "Mercur B2C Demo - Marketplace Storefront",
+        "Stride — Footwear Marketplace",
       type: "website",
       images: [
         {
@@ -80,7 +81,7 @@ export async function generateMetadata({
           height: 630,
           alt:
             process.env.NEXT_PUBLIC_SITE_NAME ||
-            "Mercur B2C Demo - Marketplace Storefront",
+            "Stride — Footwear Marketplace",
         },
       ],
     },
@@ -104,7 +105,7 @@ export default async function Home({
 
   const siteName =
     process.env.NEXT_PUBLIC_SITE_NAME ||
-    "Mercur B2C Demo - Marketplace Storefront"
+    "Stride — Footwear Marketplace"
 
   return (
     <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start text-primary">
@@ -144,20 +145,15 @@ export default async function Home({
 
       <Hero
         image="/images/hero/Image.jpg"
-        heading="Snag your style in a flash"
-        paragraph="Buy, sell, and discover pre-loved gems from the trendiest brands."
+        heading="Find your next pair"
+        paragraph="Explore sneakers, boots and everyday essentials from independent sellers."
         buttons={[
-          { label: "Buy now", path: "/categories" },
-          {
-            label: "Sell now",
-            path:
-              process.env.NEXT_PUBLIC_VENDOR_URL ||
-              "https://vendor.mercurjs.com",
-          },
+          { label: "Shop footwear", path: `/${locale}/categories` },
+          ...(vendor ? [{ label: "Sell on Stride", path: vendor + "/register" }] : []),
         ]}
       />
       <div className="px-4 lg:px-8 w-full">
-        <HomeProductSection heading="trending listings" locale={locale} home />
+        <HomeProductSection heading="Trending now" locale={locale} home />
       </div>
       <div className="px-4 lg:px-8 w-full">
         <HomeCategories heading="SHOP BY CATEGORY" />

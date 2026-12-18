@@ -25,8 +25,8 @@ export default async function RootLayout({
               <Image
                 src="/Logo.svg"
                 width={126}
-                height={40}
-                alt="Logo"
+                height={26}
+                alt="Stride"
                 priority
               />
             </LocalizedClientLink>

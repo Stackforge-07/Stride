@@ -41,7 +41,7 @@ function groupItemsBySeller(cart: HttpTypes.StoreCart) {
       if (!groupedBySeller['fleek']) {
         groupedBySeller['fleek'] = {
           seller: {
-            name: 'Fleek',
+            name: 'Stride',
             id: 'fleek',
             photo: '/Logo.svg',
             created_at: new Date()

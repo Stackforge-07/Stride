@@ -1,11 +1,13 @@
+import { vendor } from "@/lib/portal-urls"
 import { Button } from '@/components/atoms/Button/Button';
 import { ArrowRightIcon } from "@/icons"
 import Link from "next/link"
 
 export const SellNowButton = () => {
+  if (!vendor) return null
   return (
     <Link
-      href={process.env.NEXT_PUBLIC_VENDOR_URL || "https://vendor.mercurjs.com"}
+      href={vendor + "/register"}
     >
       <Button className="group uppercase !font-bold pl-12 gap-1 flex items-center">
         Sell now
