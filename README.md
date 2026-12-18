@@ -1,3 +1,17 @@
+# Stride Marketplace
+
+Stride is a multi-seller footwear marketplace built on the MIT-licensed [Mercur](https://github.com/mercurjs/mercur) project. The storefront has a **Sign in** menu for each role.
+
+| Role | Live portal |
+| --- | --- |
+| Customer | [Stride storefront](https://stride-marketplace.vercel.app/) |
+| Shopkeeper | [Shopkeeper sign-in](https://stride-shopkeeper.vercel.app/login) |
+| Admin | [Admin sign-in](https://stride-admin-two.vercel.app/login) |
+
+Vercel hosts the storefront and both dashboards. Railway hosts the Medusa API and PostgreSQL database. Customers and shopkeepers can register from the storefront menu. Admin access requires an existing administrator account. The deployment uses a seeded catalog and has no live Stripe payment or payout configuration.
+
+## Mercur upstream documentation
+
 <br>
 <p align="center">
   <a href="https://github.com/mercurjs/mercur">
